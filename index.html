@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PokéSpot – Catch 'em here!</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header>
+      <div class="header-inner">
+        <div class="logo">
+          <span class="logo-icon">⚡</span>
+          <span class="logo-text">PokéSpot</span>
+        </div>
+        <div class="header-actions">
+          <div class="player-info">
+            <span class="player-label">Sammlung</span>
+            <span class="player-count" id="collectionCount">0</span>
+          </div>
+          <button class="btn-collection" onclick="showCollection()">🎒 Rucksack</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Map Container -->
+    <main>
+      <div class="map-wrapper">
+        <div class="map-container" id="mapContainer">
+          <!-- Satellite image goes here -->
+          <img id="mapImage" src="map.jpg" alt="Karte" onerror="this.style.display='none'; document.getElementById('mapPlaceholder').style.display='flex'">
+          <div id="mapPlaceholder" class="map-placeholder" style="display:none">
+            <div class="placeholder-inner">
+              <div class="placeholder-icon">🗺️</div>
+              <p>Satellitenbild</p>
+              <small>Lege eine Datei <strong>map.jpg</strong> in den Ordner</small>
+            </div>
+          </div>
+          <!-- Pokemon markers rendered here -->
+          <div id="pokemonLayer" class="pokemon-layer"></div>
+          <!-- Spawn point markers (admin mode) -->
+          <div id="spawnLayer" class="spawn-layer"></div>
+        </div>
+        <div class="map-legend">
+          <span class="legend-dot active"></span> Aktiv
+          <span class="legend-dot soon"></span> Bald weg
+          <span class="legend-dot inactive"></span> Leer
+        </div>
+      </div>
+
+      <!-- Status bar -->
+      <div class="status-bar">
+        <div class="status-item">
+          <span class="status-icon">🕐</span>
+          <span id="currentTime">--:--</span>
+        </div>
+        <div class="status-item">
+          <span class="status-icon">⚡</span>
+          <span id="activeCount">0</span> aktive Pokémon
+        </div>
+        <div class="status-item">
+          <span class="status-icon">🔄</span>
+          <span id="nextSpawn">--:--</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- Collection Modal -->
+    <div id="collectionModal" class="modal hidden">
+      <div class="modal-backdrop" onclick="hideCollection()"></div>
+      <div class="modal-box">
+        <div class="modal-header">
+          <h2>🎒 Meine Sammlung</h2>
+          <button class="modal-close" onclick="hideCollection()">✕</button>
+        </div>
+        <div id="collectionGrid" class="collection-grid">
+          <div class="empty-state">Noch keine Pokémon gefangen!<br>Scanne einen QR-Code an einem Spot.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Catch Success Modal -->
+    <div id="catchModal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-box catch-box">
+        <div class="catch-animation" id="catchAnimation">⚡</div>
+        <div class="pokeball-anim">🔴</div>
+        <h2 id="catchTitle">Pokémon gefangen!</h2>
+        <div id="catchPokemonDisplay" class="catch-pokemon-display"></div>
+        <p id="catchMessage"></p>
+        <button class="btn-primary" onclick="hideCatch()">Super! ✨</button>
+      </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div id="errorModal" class="modal hidden">
+      <div class="modal-backdrop" onclick="hideError()"></div>
+      <div class="modal-box error-box">
+        <div class="error-icon">😕</div>
+        <h2 id="errorTitle">Zu spät!</h2>
+        <p id="errorMessage">Das Pokémon ist schon verschwunden.</p>
+        <button class="btn-secondary" onclick="hideError()">Schade...</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game-config.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

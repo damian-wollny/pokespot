@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PokéSpot – QR-Code Generator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --elevated: #21262d;
+      --border: #30363d;
+      --accent: #f8d030;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Nunito', sans-serif;
+      padding: 24px 16px;
+      min-height: 100vh;
+    }
+    h1 {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.8rem;
+      color: var(--accent);
+      margin-bottom: 8px;
+      text-shadow: 0 0 12px rgba(248,208,48,0.4);
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 24px;
+    }
+
+    .config-section {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .config-section h2 {
+      font-size: 0.9rem;
+      font-weight: 900;
+      margin-bottom: 12px;
+      color: var(--accent);
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input[type=text] {
+      width: 100%;
+      background: var(--elevated);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+    }
+    input[type=text]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    button.gen-btn {
+      background: var(--accent);
+      color: #0d1117;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: all 0.2s;
+      width: 100%;
+    }
+    button.gen-btn:hover {
+      background: #ffe066;
+      box-shadow: 0 0 20px rgba(248,208,48,0.4);
+    }
+
+    .qr-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+    .qr-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .qr-card h3 {
+      font-size: 0.85rem;
+      font-weight: 900;
+    }
+    .qr-code-wrapper {
+      background: white;
+      padding: 10px;
+      border-radius: 8px;
+    }
+    .qr-url {
+      font-size: 0.6rem;
+      color: var(--muted);
+      word-break: break-all;
+      text-align: center;
+    }
+    .print-btn {
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .print-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .hint {
+      background: rgba(248,208,48,0.08);
+      border: 1px solid rgba(248,208,48,0.3);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .hint strong { color: var(--accent); }
+    @media print {
+      body { background: white; color: black; padding: 0; }
+      .config-section, .subtitle, h1 { display: none; }
+      .qr-card { break-inside: avoid; border: 1px solid #ccc; page-break-inside: avoid; }
+      .qr-card h3 { color: black; }
+      .print-btn { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <h1>⚡ QR-Code Generator</h1>
+  <p class="subtitle">Generiere QR-Codes für alle Spawn-Spots und hänge sie in der reellen Welt auf.</p>
+
+  <div class="config-section">
+    <h2>Schritt 1: Basis-URL eingeben</h2>
+    <label>Die URL deiner veröffentlichten Webapp (z.B. GitHub Pages URL)</label>
+    <input type="text" id="baseUrl" 
+           placeholder="https://DEIN-USERNAME.github.io/DEIN-REPO/" 
+           value="">
+    <div class="hint">
+      <strong>Wie funktionieren die QR-Codes?</strong><br>
+      Jeder QR-Code enthält eine URL mit der Spot-ID (z.B. <code>?spot=spot-01</code>). 
+      Wenn ein Spieler den Code scannt, öffnet sich die App und prüft, ob gerade ein Pokémon an diesem Spot ist.
+    </div>
+  </div>
+
+  <div class="config-section">
+    <h2>Schritt 2: QR-Codes generieren</h2>
+    <button class="gen-btn" onclick="generateAll()">⚡ Alle QR-Codes generieren</button>
+  </div>
+
+  <div id="qrGrid" class="qr-grid"></div>
+
+  <script src="game-config.js"></script>
+  <script>
+    function generateAll() {
+      const baseUrl = document.getElementById("baseUrl").value.trim();
+      if (!baseUrl) {
+        alert("Bitte gib die URL deiner Webapp ein.");
+        return;
+      }
+
+      const grid = document.getElementById("qrGrid");
+      grid.innerHTML = "";
+
+      GAME_CONFIG.spawnPoints.forEach(spot => {
+        const url = `${baseUrl.replace(/\/$/, "")}/?spot=${spot.id}`;
+
+        const card = document.createElement("div");
+        card.className = "qr-card";
+        card.innerHTML = `
+          <h3>${spot.label}</h3>
+          <div class="qr-code-wrapper" id="qr-${spot.id}"></div>
+          <div class="qr-url">${url}</div>
+          <button class="print-btn" onclick="printCard('${spot.id}', '${spot.label}')">🖨️ Drucken</button>
+        `;
+        grid.appendChild(card);
+
+        // QR Code generieren
+        setTimeout(() => {
+          new QRCode(document.getElementById(`qr-${spot.id}`), {
+            text: url,
+            width: 180,
+            height: 180,
+            colorDark: "#000000",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H,
+          });
+        }, 10);
+      });
+    }
+
+    function printCard(spotId, label) {
+      const wrapper = document.getElementById(`qr-${spotId}`);
+      const canvas = wrapper.querySelector("canvas");
+      if (!canvas) return;
+
+      const dataUrl = canvas.toDataURL();
+      const win = window.open("", "_blank");
+      win.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>QR: ${label}</title>
+          <style>
+            body { font-family: sans-serif; text-align: center; padding: 40px; }
+            h2 { font-size: 1.5rem; margin-bottom: 8px; }
+            p { color: #666; font-size: 0.85rem; margin-bottom: 20px; }
+            img { width: 250px; height: 250px; }
+            .spot-label {
+              display: inline-block;
+              border: 2px solid black;
+              padding: 8px 16px;
+              margin-top: 16px;
+              font-weight: bold;
+              font-size: 1.2rem;
+              border-radius: 6px;
+            }
+          </style>
+        </head>
+        <body>
+          <h2>⚡ PokéSpot</h2>
+          <p>Scanne diesen Code um ein Pokémon zu fangen!</p>
+          <img src="${dataUrl}" alt="QR Code">
+          <div class="spot-label">${label}</div>
+          <script>window.print(); window.close();<\/script>
+        </body>
+        </html>
+      `);
+    }
+  </script>
+</body>
+</html>

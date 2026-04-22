@@ -1,0 +1,12 @@
+Diese Datei zeigt wo Pokemon-Bilder hingekommen:
+/images/bisasam.png
+/images/glumanda.png
+/images/schiggy.png
+/images/pikachu.png
+/images/evoli.png
+/images/relaxo.png
+/images/gengar.png
+/images/dragoran.png
+/images/mewtu.png
+
+Außerdem: map.jpg im Hauptordner ablegen.

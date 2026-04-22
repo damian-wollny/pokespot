@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PokéSpot – Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d1117; --card: #161b22; --elevated: #21262d;
+      --border: #30363d; --accent: #f8d030; --text: #e6edf3;
+      --muted: #8b949e; --green: #2ecc71; --red: #e74c3c;
+      --blue: #3498db; --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Nunito', sans-serif; padding: 24px 16px; }
+
+    header { margin-bottom: 24px; }
+    h1 { font-family: 'Press Start 2P', monospace; font-size: 0.7rem; color: var(--accent); margin-bottom: 4px; }
+    .subtitle { color: var(--muted); font-size: 0.8rem; }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+    @media(max-width:600px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card); border: 1.5px solid var(--border);
+      border-radius: var(--radius); padding: 16px;
+    }
+    .card h2 { font-size: 0.8rem; font-weight: 900; color: var(--accent); margin-bottom: 12px; }
+
+    .stat { font-size: 2rem; font-weight: 900; color: var(--text); }
+    .stat-label { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th { text-align: left; padding: 8px 10px; color: var(--muted); border-bottom: 1px solid var(--border); font-weight: 700; }
+    td { padding: 8px 10px; border-bottom: 1px solid rgba(48,54,61,0.5); }
+    tr:last-child td { border-bottom: none; }
+
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 0.65rem; font-weight: 700;
+    }
+    .badge.active   { background: rgba(46,204,113,0.15); color: var(--green); border: 1px solid rgba(46,204,113,0.3); }
+    .badge.expiring { background: rgba(231,76,60,0.15);  color: var(--red);   border: 1px solid rgba(231,76,60,0.3); }
+
+    .btn-sm {
+      background: var(--elevated); border: 1px solid var(--border); color: var(--text);
+      padding: 4px 10px; border-radius: 6px; font-size: 0.7rem; cursor: pointer;
+      font-family: 'Nunito', sans-serif; font-weight: 700; transition: all 0.15s;
+    }
+    .btn-sm:hover { border-color: var(--red); color: var(--red); }
+    .btn-sm.spawn { border-color: var(--green); color: var(--green); }
+    .btn-sm.spawn:hover { background: rgba(46,204,113,0.1); }
+    .btn-sm.reset { border-color: var(--red); color: var(--red); }
+    .btn-sm.reset:hover { background: rgba(231,76,60,0.1); }
+
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+
+    .big-btn {
+      background: var(--accent); color: #0d1117; border: none;
+      padding: 10px 20px; border-radius: 8px; font-family: 'Nunito', sans-serif;
+      font-size: 0.85rem; font-weight: 900; cursor: pointer; transition: all 0.2s;
+    }
+    .big-btn:hover { background: #ffe066; }
+    .big-btn.danger { background: var(--red); color: white; }
+    .big-btn.danger:hover { background: #c0392b; }
+
+    .progress-bar-wrap { width: 80px; height: 6px; background: var(--elevated); border-radius: 3px; overflow: hidden; display: inline-block; vertical-align: middle; }
+    .progress-bar { height: 100%; border-radius: 3px; transition: width 0.3s; }
+
+    .no-data { color: var(--muted); text-align: center; padding: 20px; font-size: 0.8rem; }
+
+    .nav-link {
+      display: inline-block; background: var(--elevated); border: 1px solid var(--border);
+      color: var(--text); padding: 8px 14px; border-radius: 8px; text-decoration: none;
+      font-size: 0.8rem; font-weight: 700; transition: all 0.2s;
+    }
+    .nav-link:hover { border-color: var(--accent); color: var(--accent); }
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>⚡ PokéSpot Admin</h1>
+    <p class="subtitle">Überwache und steuere aktive Spawns</p>
+  </header>
+
+  <div class="nav-links">
+    <a href="index.html" class="nav-link">🗺️ Zur Karte</a>
+    <a href="qr-generator.html" class="nav-link">📱 QR-Codes</a>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>📊 Statistiken</h2>
+      <div class="stat" id="activeCount">0</div>
+      <div class="stat-label">Aktive Pokémon</div>
+    </div>
+    <div class="card">
+      <h2>🎒 Gefangen</h2>
+      <div class="stat" id="caughtCount">0</div>
+      <div class="stat-label">Total von Spielern gesammelt</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <h2>🎮 Steuerung</h2>
+    <div class="actions">
+      <button class="big-btn spawn" onclick="forceSpawn()">⚡ Sofort spawnen</button>
+      <button class="big-btn danger" onclick="clearAllSpawns()">🗑️ Alle entfernen</button>
+      <button class="big-btn" onclick="refreshView()" style="background:var(--blue);color:white">🔄 Aktualisieren</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>⚡ Aktive Spawns</h2>
+    <div id="spawnsTable"></div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>🕐 Spawn-Punkte Übersicht</h2>
+    <div id="spotsTable"></div>
+  </div>
+
+  <script src="game-config.js"></script>
+  <script>
+    function getState() {
+      try {
+        return JSON.parse(localStorage.getItem("pokespot_state") || '{"activeSpawns":[],"collection":[]}');
+      } catch(e) { return { activeSpawns: [], collection: [] }; }
+    }
+
+    function saveState(state) {
+      localStorage.setItem("pokespot_state", JSON.stringify(state));
+    }
+
+    function refreshView() {
+      const state = getState();
+      const now = Date.now();
+
+      // Filter expired
+      state.activeSpawns = (state.activeSpawns || []).filter(s => s.expiresAt > now);
+      saveState(state);
+
+      document.getElementById("activeCount").textContent = state.activeSpawns.length;
+      document.getElementById("caughtCount").textContent = (state.collection || []).length;
+
+      renderSpawnsTable(state, now);
+      renderSpotsTable(state, now);
+    }
+
+    function renderSpawnsTable(state, now) {
+      const container = document.getElementById("spawnsTable");
+      if (!state.activeSpawns.length) {
+        container.innerHTML = '<div class="no-data">Keine aktiven Spawns</div>';
+        return;
+      }
+
+      const rows = state.activeSpawns.map(spawn => {
+        const spot = GAME_CONFIG.spawnPoints.find(s => s.id === spawn.spotId);
+        const pokemon = GAME_CONFIG.pokemon.find(p => p.id === spawn.pokemonId);
+        if (!spot || !pokemon) return "";
+
+        const timeLeft = spawn.expiresAt - now;
+        const total = spawn.expiresAt - spawn.spawnedAt;
+        const pct = Math.max(0, Math.min(100, (timeLeft / total) * 100));
+        const minLeft = Math.ceil(timeLeft / 60000);
+        const isExpiring = pct < 20;
+        const color = isExpiring ? "#e74c3c" : pct < 50 ? "#f8d030" : "#2ecc71";
+
+        return `
+          <tr>
+            <td>${spot.label}</td>
+            <td>${pokemon.name}</td>
+            <td>
+              <div class="progress-bar-wrap">
+                <div class="progress-bar" style="width:${pct}%;background:${color}"></div>
+              </div>
+              <span style="margin-left:6px;font-size:0.7rem;color:var(--muted)">${minLeft} min</span>
+            </td>
+            <td><span class="badge ${isExpiring ? 'expiring' : 'active'}">${isExpiring ? 'Bald weg' : 'Aktiv'}</span></td>
+            <td><button class="btn-sm" onclick="removeSpawn('${spawn.spawnId}')">✕ Entfernen</button></td>
+          </tr>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <table>
+          <thead><tr><th>Spot</th><th>Pokémon</th><th>Zeit</th><th>Status</th><th>Aktion</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function renderSpotsTable(state, now) {
+      const container = document.getElementById("spotsTable");
+      const rows = GAME_CONFIG.spawnPoints.map(spot => {
+        const spawn = state.activeSpawns.find(s => s.spotId === spot.id);
+        const pokemon = spawn ? GAME_CONFIG.pokemon.find(p => p.id === spawn.pokemonId) : null;
+        return `
+          <tr>
+            <td>${spot.label}</td>
+            <td style="color:var(--muted);font-size:0.7rem">${spot.id}</td>
+            <td>${pokemon ? pokemon.name : '<span style="color:var(--muted)">–</span>'}</td>
+            <td><span class="badge ${spawn ? 'active' : ''}" style="${!spawn ? 'color:var(--muted)' : ''}">${spawn ? 'Besetzt' : 'Frei'}</span></td>
+          </tr>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <table>
+          <thead><tr><th>Spot</th><th>ID</th><th>Pokémon</th><th>Status</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function removeSpawn(spawnId) {
+      const state = getState();
+      state.activeSpawns = state.activeSpawns.filter(s => s.spawnId !== spawnId);
+      saveState(state);
+      refreshView();
+    }
+
+    function clearAllSpawns() {
+      if (!confirm("Wirklich alle aktiven Spawns entfernen?")) return;
+      const state = getState();
+      state.activeSpawns = [];
+      saveState(state);
+      refreshView();
+    }
+
+    function forceSpawn() {
+      // Trigger spawn by resetting lastSpawnCheck
+      const state = getState();
+      state.lastSpawnCheck = null;
+      saveState(state);
+      // Reload main logic
+      window.location.href = "index.html";
+    }
+
+    // Auto-refresh every 30 seconds
+    refreshView();
+    setInterval(refreshView, 30000);
+  </script>
+</body>
+</html>
