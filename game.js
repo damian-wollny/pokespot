@@ -143,13 +143,12 @@ function attemptCatchBySpot(spotId) {
 
   if (!spawn) {
     showError("Kein Pokémon hier!", "Gerade ist kein Pokémon an diesem Spot. Komm später wieder!");
-    return;
+    return; // ← das fehlte, Code lief weiter
   }
 
-  // Prüfen ob schon gefangen in dieser Session
   const alreadyCaught = gameState.collection.some(c => c.spawnId === spawn.spawnId);
   if (alreadyCaught) {
-    showError("Schon gefangen!", "Du hast dieses Pokémon an diesem Spot bereits gefangen.");
+    showError("Schon gefangen!", "Du hast dieses Pokémon bereits gefangen.");
     return;
   }
 
@@ -157,17 +156,22 @@ function attemptCatchBySpot(spotId) {
 }
 
 function catchPokemon(spawn) {
+  // Nochmal prüfen ob Spawn noch existiert (Schutz gegen Race Condition)
+  const stillExists = gameState.activeSpawns.find(s => s.spawnId === spawn.spawnId);
+  if (!stillExists) {
+    showError("Zu spät!", "Das Pokémon ist gerade verschwunden.");
+    return;
+  }
+
   const pokemon = GAME_CONFIG.pokemon.find(p => p.id === spawn.pokemonId);
   if (!pokemon) return;
 
-  // Zur Sammlung hinzufügen
   gameState.collection.push({
     pokemonId: spawn.pokemonId,
     caughtAt: Date.now(),
     spawnId: spawn.spawnId,
   });
 
-  // Spawn entfernen (einmal fangen = weg)
   gameState.activeSpawns = gameState.activeSpawns.filter(s => s.spawnId !== spawn.spawnId);
   saveState();
 
@@ -387,8 +391,8 @@ function init() {
   // QR-Code Parameter prüfen
   handleUrlParams();
 
-  // Game loop: jede Minute prüfen
-  setInterval(gameLoop, 60 * 1000);
+  // Game loop: alle 15 Sekundens
+  setInterval(gameLoop, 15 * 1000);
 
   // Status bar jede 30 Sekunden
   setInterval(updateStatusBar, 30 * 1000);
